@@ -1,0 +1,73 @@
+replicaCount: 3
+
+image:
+  repository: ghcr.io/amline/backend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: true
+  className: nginx
+  host: api.amline.ir
+  tls: true
+  certIssuer: letsencrypt-prod
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+env:
+  ENVIRONMENT: production
+  JWT_ALGORITHM: HS256
+  ACCESS_TOKEN_EXPIRE_MINUTES: "15"
+
+postgresql:
+  enabled: true
+  auth:
+    database: amline_db
+    username: amline
+    existingSecret: amline-secrets
+    secretKeys:
+      adminPasswordKey: DB_PASSWORD
+      userPasswordKey: DB_PASSWORD
+  primary:
+    persistence:
+      size: 20Gi
+    resources:
+      limits:
+        cpu: "1"
+        memory: 1Gi
+
+redis:
+  enabled: true
+  auth:
+    existingSecret: amline-secrets
+    existingSecretPasswordKey: REDIS_PASSWORD
+  master:
+    persistence:
+      size: 5Gi
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+monitoring:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    path: /api/v1/metrics

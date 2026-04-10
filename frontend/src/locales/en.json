@@ -1,0 +1,20 @@
+{
+  "brand": {
+    "name": "Amline",
+    "tagline": "Smart rental contracts"
+  },
+  "nav": {
+    "home": "Home",
+    "login": "Sign in"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "This section failed to load. You can try again or return home.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "lang": {
+    "fa": "FA",
+    "en": "EN"
+  }
+}

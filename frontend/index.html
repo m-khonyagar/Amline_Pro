@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/app-icon.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="املاین" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B6E4F" id="theme-color-meta" />
+    <title>املاین | قرارداد اجاره هوشمند</title>
+    <script>
+      (function () {
+        try {
+          var k = 'amline_theme_pref';
+          var v = localStorage.getItem(k);
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark =
+            v === 'dark' ||
+            (v === 'system' && prefersDark) ||
+            ((v === null || v === '') && prefersDark);
+          if (dark) document.documentElement.classList.add('dark');
+          else document.documentElement.classList.remove('dark');
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', dark ? '#0f1412' : '#0B6E4F');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-full bg-surface text-gray-900 antialiased dark:bg-surface-dark dark:text-gray-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

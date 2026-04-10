@@ -1,0 +1,22 @@
+apiVersion: v2
+name: amline
+description: Amline Real Estate Platform - Helm Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - real-estate
+  - fastapi
+  - postgresql
+maintainers:
+  - name: Amline Team
+    email: dev@amline.ir
+dependencies:
+  - name: postgresql
+    version: "13.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: postgresql.enabled
+  - name: redis
+    version: "18.x.x"
+    repository: https://charts.bitnami.com/bitnami
+    condition: redis.enabled

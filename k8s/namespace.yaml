@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: amline
+  labels:
+    app.kubernetes.io/name: amline
+    environment: production
