@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardTitle } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { AcademyPage } from '@/pages/consultant/AcademyPage'
+import { CollaborationsPage } from '@/pages/consultant/CollaborationsPage'
 import { CommissionWithdrawPage } from '@/pages/consultant/CommissionWithdrawPage'
+import { TeamManagementPage } from '@/pages/consultant/TeamManagementPage'
 import { VisitCalendarPage } from '@/pages/consultant/VisitCalendarPage'
 import { STORAGE_ADVISOR_KEY } from '@/lib/constants'
 import { cn } from '@/lib/utils'
@@ -66,6 +68,8 @@ export function AdvisorDashboard() {
     'dashboard',
     'leads',
     'listings',
+    'team',
+    'collaborations',
     'calendar',
     'commissions',
     'withdraw',
@@ -133,6 +137,10 @@ export function AdvisorDashboard() {
         return <Card>لیست سرنخ‌ها (دمو)</Card>
       case 'listings':
         return <Card>آگهی‌های من (دمو)</Card>
+      case 'team':
+        return <TeamManagementPage />
+      case 'collaborations':
+        return <CollaborationsPage />
       case 'calendar':
         return <VisitCalendarPage />
       case 'commissions':

@@ -1,6 +1,7 @@
 // filename: src/pages/LoginPage.tsx
-import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { safeNextPath } from '@/components/auth/RequireAdmin'
 import { Button } from '@/components/ui/Button'
 import { Card, CardTitle } from '@/components/ui/Card'
 import { useAuth } from '@/hooks/useAuth'
@@ -17,6 +18,8 @@ export function LoginPage() {
   const { sendOTP, verifyOTP, isAuthenticated, isLoading } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const afterLoginPath = useMemo(() => safeNextPath(searchParams.get('next')), [searchParams])
   const [mobile, setMobile] = useState('')
   const [step, setStep] = useState<1 | 2>(1)
   const [otp, setOtp] = useState('')
@@ -25,8 +28,8 @@ export function LoginPage() {
   const [verifying, setVerifying] = useState(false)
 
   useEffect(() => {
-    if (isAuthenticated && !isLoading) navigate('/', { replace: true })
-  }, [isAuthenticated, isLoading, navigate])
+    if (isAuthenticated && !isLoading) navigate(afterLoginPath ?? '/', { replace: true })
+  }, [isAuthenticated, isLoading, navigate, afterLoginPath])
 
   useEffect(() => {
     if (step !== 2) return
@@ -63,7 +66,7 @@ export function LoginPage() {
     try {
       await verifyOTP(mobile, otp)
       showToast('ورود موفق', 'success')
-      navigate('/', { replace: true })
+      navigate(afterLoginPath ?? '/', { replace: true })
     } catch {
       showToast('کد نامعتبر است', 'error')
     } finally {

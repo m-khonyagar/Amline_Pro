@@ -85,6 +85,14 @@ export function Header({ onOpenSidebar, onOpenNotifications }: HeaderProps) {
             <Link to="/my-properties" className="whitespace-nowrap hover:text-primary dark:hover:text-accent">
               املاک من
             </Link>
+            {user?.role === 'admin' ? (
+              <Link
+                to="/admin"
+                className="whitespace-nowrap font-semibold text-primary hover:underline dark:text-accent"
+              >
+                پنل ادمین
+              </Link>
+            ) : null}
           </nav>
         ) : null}
 

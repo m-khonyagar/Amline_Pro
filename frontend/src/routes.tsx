@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { AdvisorLayout } from '@/components/layout/AdvisorLayout'
+import { RequireAdmin } from '@/components/auth/RequireAdmin'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 
@@ -43,9 +44,15 @@ const AdminContractsPage = lazy(() =>
   import('@/pages/admin/AdminContractsPage').then((m) => ({ default: m.AdminContractsPage }))
 )
 const ReviewQueuePage = lazy(() => import('@/pages/admin/ReviewQueuePage').then((m) => ({ default: m.ReviewQueuePage })))
+const CreateContractByTrackingPage = lazy(() =>
+  import('@/pages/admin/CreateContractByTrackingPage').then((m) => ({ default: m.CreateContractByTrackingPage }))
+)
 const InquiriesPage = lazy(() => import('@/pages/InquiriesPage').then((m) => ({ default: m.InquiriesPage })))
 const CommissionCalculatorPage = lazy(() =>
   import('@/pages/CommissionCalculatorPage').then((m) => ({ default: m.CommissionCalculatorPage }))
+)
+const AdminDashboardPage = lazy(() =>
+  import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 )
 
 function LazyBoundary({ children }: { children: ReactNode }) {
@@ -68,13 +75,35 @@ export function AppRoutes() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path=":section" element={<AdvisorDashboard />} />
         </Route>
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="reports" replace />} />
-          <Route path="reports" element={<ReportsPage />} />
-          <Route path="users" element={<AdminUsersPage />} />
-          <Route path="contracts" element={<AdminContractsPage />} />
-          <Route path="review" element={<ReviewQueuePage />} />
-          <Route path="audit" element={<AuditLogPage />} />
+        <Route element={<RequireAdmin />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="reports" element={<ReportsPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="contracts" element={<AdminContractsPage />} />
+            <Route path="create-by-tracking" element={<CreateContractByTrackingPage />} />
+            <Route path="review" element={<ReviewQueuePage />} />
+            <Route path="audit" element={<AuditLogPage />} />
+            <Route path="workspace">
+              <Route index element={<Navigate to="home" replace />} />
+              <Route path="home" element={<HomePage />} />
+              <Route path="market" element={<MarketPage />} />
+              <Route path="contracts/sale" element={<SaleContractWizardPage />} />
+              <Route path="contracts/exchange" element={<ExchangeContractWizardPage />} />
+              <Route path="contracts/construction" element={<ConstructionContractWizardPage />} />
+              <Route path="contracts" element={<ContractsPage />} />
+              <Route path="inquiries" element={<InquiriesPage />} />
+              <Route path="commission-calculator" element={<CommissionCalculatorPage />} />
+              <Route path="need" element={<NeedPage />} />
+              <Route path="property" element={<PropertyPage />} />
+              <Route path="listing" element={<ListingPage />} />
+              <Route path="account" element={<AccountPage />} />
+              <Route path="blog" element={<BlogPage />} />
+              <Route path="support" element={<SupportTicketsPage />} />
+              <Route path="ratings" element={<RatingPage />} />
+              <Route path="my-properties" element={<MyPropertiesPage />} />
+            </Route>
+          </Route>
         </Route>
         <Route element={<MainLayout />}>
           <Route index element={<HomePage />} />

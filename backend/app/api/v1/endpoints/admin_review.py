@@ -72,8 +72,11 @@ async def get_review_queue(
     return {
         "items": [
             {
-                "id": str(i.id), "item_id": i.item_id, "item_type": i.item_type,
-                "status": i.status, "submitted_by": str(i.submitted_by),
+                "id": str(i.id),
+                "item_id": i.item_id,
+                "item_type": i.item_type.value if hasattr(i.item_type, "value") else str(i.item_type),
+                "status": i.status.value if hasattr(i.status, "value") else str(i.status),
+                "submitted_by": str(i.submitted_by),
                 "submitted_at": i.submitted_at.isoformat(),
                 "reviewed_by": str(i.reviewed_by) if i.reviewed_by else None,
             }

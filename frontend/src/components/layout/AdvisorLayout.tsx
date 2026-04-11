@@ -7,6 +7,8 @@ const nav = [
   { to: 'dashboard', label: 'نمای کلی' },
   { to: 'leads', label: 'سرنخ‌ها' },
   { to: 'listings', label: 'آگهی‌های من' },
+  { to: 'team', label: 'مدیریت تیم' },
+  { to: 'collaborations', label: 'همکاری با مشاوران' },
   { to: 'calendar', label: 'تقویم بازدید' },
   { to: 'commissions', label: 'کمیسیون' },
   { to: 'withdraw', label: 'درخواست تسویه' },

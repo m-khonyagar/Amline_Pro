@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل مدیریت آملاین</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Vazirmatn', sans-serif; }
+    .sidebar-item { transition: all 0.2s ease; }
+    .sidebar-item:hover { background-color: rgba(20,184,166,0.15); }
+    .sidebar-item.active { background-color: rgba(20,184,166,0.25); border-right: 3px solid #14b8a6; }
+    .spinner { border: 3px solid #e2e8f0; border-top: 3px solid #14b8a6; border-radius: 50%; width: 36px; height: 36px; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .stat-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #14b8a6; border-radius: 3px; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background-color: #0f172a; }
+    tr:hover td { background-color: rgba(20,184,166,0.05); }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+<!-- Header -->
+<header class="bg-slate-800 border-b border-slate-700 px-6 py-3 flex items-center justify-between z-10 shadow-lg">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 bg-teal-500 rounded-lg flex items-center justify-center font-bold text-white text-sm">آ</div>
+    <span class="text-teal-400 font-bold text-lg">آملاین</span>
+    <span class="text-slate-500 text-sm">/ پنل مدیریت</span>
+  </div>
+  <div class="flex items-center gap-4">
+    <a href="index.html" class="text-slate-400 hover:text-teal-400 text-sm transition-colors">← بازگشت به سایت</a>
+    <div class="flex items-center gap-2">
+      <span id="header-username" class="text-slate-300 text-sm"></span>
+      <span id="header-role" class="bg-teal-900 text-teal-300 text-xs px-2 py-0.5 rounded-full font-medium"></span>
+    </div>
+    <button onclick="handleLogout()" class="bg-slate-700 hover:bg-red-900 text-slate-300 hover:text-red-300 text-sm px-3 py-1.5 rounded-lg transition-colors">خروج</button>
+  </div>
+</header>
+
+<div class="flex flex-1 overflow-hidden">
+
+<!-- Sidebar -->
+<aside class="w-56 bg-slate-800 border-l border-slate-700 flex flex-col py-4 overflow-y-auto shrink-0">
+  <nav class="flex flex-col gap-1 px-2">
+    <button onclick="loadSection('dashboard')" id="nav-dashboard" class="sidebar-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">📊</span> داشبورد
+    </button>
+    <button onclick="loadSection('users')" id="nav-users" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">👥</span> کاربران
+    </button>
+    <button onclick="loadSection('contracts')" id="nav-contracts" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">📄</span> قراردادها
+    </button>
+    <button onclick="loadSection('finance')" id="nav-finance" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">💰</span> مالی
+    </button>
+    <button onclick="loadSection('agencies')" id="nav-agencies" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">🏢</span> آژانس‌ها
+    </button>
+    <button onclick="loadSection('review')" id="nav-review" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">🔍</span> صف بررسی
+    </button>
+    <button onclick="loadSection('tickets')" id="nav-tickets" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">🎫</span> تیکت‌ها
+    </button>
+    <button onclick="loadSection('blog')" id="nav-blog" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">📝</span> بلاگ
+    </button>
+    <button onclick="loadSection('withdrawals')" id="nav-withdrawals" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">💸</span> تسویه‌ها
+    </button>
+    <button onclick="loadSection('reports')" id="nav-reports" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">📈</span> گزارش‌ها
+    </button>
+    <button onclick="loadSection('settings')" id="nav-settings" class="sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white w-full text-right">
+      <span class="text-lg">⚙️</span> تنظیمات
+    </button>
+  </nav>
+</aside>
+
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto p-6" id="main-content">
+  <div class="flex items-center justify-center h-full">
+    <div class="spinner"></div>
+  </div>
+</main>
+
+</div><!-- end flex -->
+
+<!-- Role Change Modal -->
+<div id="role-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+  <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-80 shadow-2xl">
+    <h3 class="text-lg font-semibold text-white mb-4">تغییر نقش کاربر</h3>
+    <p class="text-slate-400 text-sm mb-4">کاربر: <span id="modal-user-name" class="text-teal-400"></span></p>
+    <select id="modal-role-select" class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 mb-4 text-sm">
+      <option value="tenant">مستاجر</option>
+      <option value="landlord">موجر</option>
+      <option value="agent">نماینده</option>
+      <option value="admin">مدیر</option>
+    </select>
+    <div class="flex gap-3">
+      <button onclick="submitRoleChange()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2 rounded-lg text-sm font-medium transition-colors">ذخیره</button>
+      <button onclick="closeRoleModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-300 py-2 rounded-lg text-sm transition-colors">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Setting Edit Modal -->
+<div id="setting-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+  <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-96 shadow-2xl">
+    <h3 class="text-lg font-semibold text-white mb-4">ویرایش تنظیم</h3>
+    <p class="text-slate-400 text-sm mb-2">کلید: <span id="setting-key-label" class="text-teal-400 font-mono"></span></p>
+    <input id="setting-value-input" type="text" class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 mb-4 text-sm" placeholder="مقدار جدید" />
+    <div class="flex gap-3">
+      <button onclick="submitSettingEdit()" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white py-2 rounded-lg text-sm font-medium transition-colors">ذخیره</button>
+      <button onclick="closeSettingModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-300 py-2 rounded-lg text-sm transition-colors">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+
+<script>
+const API = 'http://localhost:8000/api/v1';
+let currentUser = null;
+let currentSection = 'dashboard';
+let roleModalUserId = null;
+let settingEditKey = null;
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+async function init() {
+  const token = localStorage.getItem('amline_token');
+  if (!token) {
+    if (typeof showLoginModal === 'function') showLoginModal(onLoginSuccess);
+    else { document.getElementById('main-content').innerHTML = errorBox('لطفاً ابتدا وارد شوید.'); }
+    return;
+  }
+  await fetchCurrentUser(token);
+}
+
+async function fetchCurrentUser(token) {
+  try {
+    const res = await apiFetch('/auth/me');
+    if (!res.ok) throw new Error('unauthorized');
+    const data = await res.json();
+    currentUser = data.user || data;
+    if (currentUser.role !== 'admin') {
+      document.getElementById('main-content').innerHTML = errorBox('دسترسی فقط برای مدیران سیستم مجاز است.');
+      return;
+    }
+    document.getElementById('header-username').textContent = currentUser.full_name || currentUser.mobile || '';
+    document.getElementById('header-role').textContent = 'مدیر';
+    loadSection('dashboard');
+  } catch (e) {
+    if (typeof showLoginModal === 'function') showLoginModal(onLoginSuccess);
+    else document.getElementById('main-content').innerHTML = errorBox('خطا در احراز هویت.');
+  }
+}
+
+function onLoginSuccess(user) {
+  currentUser = user;
+  if (currentUser.role !== 'admin') {
+    document.getElementById('main-content').innerHTML = errorBox('دسترسی فقط برای مدیران سیستم مجاز است.');
+    return;
+  }
+  document.getElementById('header-username').textContent = currentUser.full_name || currentUser.mobile || '';
+  document.getElementById('header-role').textContent = 'مدیر';
+  loadSection('dashboard');
+}
+
+function handleLogout() {
+  localStorage.removeItem('amline_token');
+  localStorage.removeItem('amline_user');
+  window.location.href = 'index.html';
+}
+
+// ── API Helper ────────────────────────────────────────────────────────────────
+function apiFetch(path, options = {}) {
+  const token = localStorage.getItem('amline_token');
+  return fetch(API + path, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
+      ...(options.headers || {})
+    }
+  });
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function loadSection(section) {
+  currentSection = section;
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + section);
+  if (navEl) navEl.classList.add('active');
+  showSpinner();
+  const loaders = {
+    dashboard: loadDashboard,
+    users: loadUsers,
+    contracts: loadContracts,
+    finance: loadFinance,
+    agencies: loadAgencies,
+    review: loadReview,
+    tickets: loadTickets,
+    blog: loadBlog,
+    withdrawals: loadWithdrawals,
+    reports: loadReports,
+    settings: loadSettings,
+  };
+  if (loaders[section]) loaders[section]();
+  else setContent(errorBox('بخش یافت نشد.'));
+}
+
+function showSpinner() {
+  setContent('<div class="flex items-center justify-center h-64"><div class="spinner"></div></div>');
+}
+
+function setContent(html) {
+  document.getElementById('main-content').innerHTML = html;
+}
+
+function errorBox(msg) {
+  return `<div class="bg-red-900/30 border border-red-700 text-red-300 rounded-xl p-6 text-center">${msg}</div>`;
+}
+
+function emptyBox(msg) {
+  return `<div class="bg-slate-800 border border-slate-700 rounded-xl p-10 text-center text-slate-500">${msg}</div>`;
+}
+
+function sectionHeader(title, subtitle = '') {
+  return `<div class="mb-6">
+    <h1 class="text-2xl font-bold text-white">${title}</h1>
+    ${subtitle ? `<p class="text-slate-400 text-sm mt-1">${subtitle}</p>` : ''}
+  </div>`;
+}
+
+function statCard(label, value, icon, color = 'teal') {
+  const colors = {
+    teal: 'from-teal-900/60 to-teal-800/30 border-teal-700/50 text-teal-400',
+    blue: 'from-blue-900/60 to-blue-800/30 border-blue-700/50 text-blue-400',
+    purple: 'from-purple-900/60 to-purple-800/30 border-purple-700/50 text-purple-400',
+    amber: 'from-amber-900/60 to-amber-800/30 border-amber-700/50 text-amber-400',
+    rose: 'from-rose-900/60 to-rose-800/30 border-rose-700/50 text-rose-400',
+  };
+  const cls = colors[color] || colors.teal;
+  return `<div class="bg-gradient-to-br ${cls} border rounded-xl p-5">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-2xl">${icon}</span>
+      <span class="text-xs text-slate-500 font-medium">${label}</span>
+    </div>
+    <div class="text-2xl font-bold text-white">${value ?? '—'}</div>
+  </div>`;
+}
+
+function tableWrap(headers, rows) {
+  if (!rows || rows.length === 0) return emptyBox('داده‌ای یافت نشد.');
+  return `<div class="overflow-x-auto rounded-xl border border-slate-700">
+    <table class="w-full text-sm">
+      <thead><tr>${headers.map(h => `<th class="px-4 py-3 text-right text-slate-400 font-medium text-xs">${h}</th>`).join('')}</tr></thead>
+      <tbody class="divide-y divide-slate-700/50">${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function tdClass() { return 'px-4 py-3 text-slate-300'; }
+
+function statusBadge(status) {
+  const map = {
+    active: ['فعال', 'bg-teal-900/50 text-teal-300'],
+    inactive: ['غیرفعال', 'bg-slate-700 text-slate-400'],
+    pending: ['در انتظار', 'bg-amber-900/50 text-amber-300'],
+    approved: ['تأیید شده', 'bg-teal-900/50 text-teal-300'],
+    rejected: ['رد شده', 'bg-rose-900/50 text-rose-300'],
+    open: ['باز', 'bg-blue-900/50 text-blue-300'],
+    closed: ['بسته', 'bg-slate-700 text-slate-400'],
+    resolved: ['حل شده', 'bg-teal-900/50 text-teal-300'],
+    draft: ['پیش‌نویس', 'bg-slate-700 text-slate-400'],
+    published: ['منتشر شده', 'bg-teal-900/50 text-teal-300'],
+    admin: ['مدیر', 'bg-purple-900/50 text-purple-300'],
+    agent: ['نماینده', 'bg-blue-900/50 text-blue-300'],
+    landlord: ['موجر', 'bg-amber-900/50 text-amber-300'],
+    tenant: ['مستاجر', 'bg-slate-700 text-slate-400'],
+  };
+  const [label, cls] = map[status] || [status, 'bg-slate-700 text-slate-400'];
+  return `<span class="text-xs px-2 py-0.5 rounded-full font-medium ${cls}">${label}</span>`;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleDateString('fa-IR'); } catch { return d; }
+}
+
+function formatMoney(n) {
+  if (n == null) return '—';
+  return Number(n).toLocaleString('fa-IR') + ' تومان';
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const res = await apiFetch('/admin/analytics/overview');
+    const data = res.ok ? await res.json() : {};
+    const d = data.data || data;
+    setContent(`
+      ${sectionHeader('داشبورد', 'نمای کلی سیستم')}
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        ${statCard('کل کاربران', d.total_users, '👥', 'teal')}
+        ${statCard('کل قراردادها', d.total_contracts, '📄', 'blue')}
+        ${statCard('موجودی کل', formatMoney(d.total_balance), '💰', 'purple')}
+        ${statCard('تسویه در انتظار', d.pending_withdrawals, '💸', 'amber')}
+        ${statCard('تیکت‌های باز', d.open_tickets, '🎫', 'rose')}
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-5">
+          <h3 class="text-slate-300 font-semibold mb-4">آمار سریع</h3>
+          <div class="space-y-3">
+            ${quickStat('کاربران فعال', d.active_users)}
+            ${quickStat('قراردادهای فعال', d.active_contracts)}
+            ${quickStat('آژانس‌های ثبت‌شده', d.total_agencies)}
+            ${quickStat('پست‌های بلاگ', d.total_blog_posts)}
+          </div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-5">
+          <h3 class="text-slate-300 font-semibold mb-4">وضعیت سیستم</h3>
+          <div class="space-y-3">
+            ${quickStat('تراکنش‌های امروز', d.today_transactions)}
+            ${quickStat('ثبت‌نام‌های امروز', d.today_registrations)}
+            ${quickStat('قراردادهای در انتظار', d.pending_contracts)}
+            ${quickStat('تیکت‌های حل‌نشده', d.unresolved_tickets)}
+          </div>
+        </div>
+      </div>
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری داشبورد: ' + e.message));
+  }
+}
+
+function quickStat(label, value) {
+  return `<div class="flex items-center justify-between py-2 border-b border-slate-700/50 last:border-0">
+    <span class="text-slate-400 text-sm">${label}</span>
+    <span class="text-white font-semibold">${value ?? '—'}</span>
+  </div>`;
+}
+
+// ── Users ─────────────────────────────────────────────────────────────────────
+async function loadUsers(search = '', role = '') {
+  try {
+    let url = '/admin/users?';
+    if (search) url += `search=${encodeURIComponent(search)}&`;
+    if (role) url += `role=${encodeURIComponent(role)}&`;
+    const res = await apiFetch(url);
+    const data = res.ok ? await res.json() : {};
+    const users = data.users || data.data || data.results || data || [];
+    const list = Array.isArray(users) ? users : [];
+
+    const rows = list.map(u => `<tr>
+      <td class="${tdClass()}">${u.mobile || '—'}</td>
+      <td class="${tdClass()}">${u.full_name || u.name || '—'}</td>
+      <td class="${tdClass()}">${statusBadge(u.role)}</td>
+      <td class="${tdClass()}">${statusBadge(u.status || (u.is_active ? 'active' : 'inactive'))}</td>
+      <td class="${tdClass()}">${formatDate(u.created_at)}</td>
+      <td class="${tdClass()}">
+        <button onclick="openRoleModal('${u.id}','${u.full_name || u.mobile || ''}','${u.role}')"
+          class="text-xs bg-teal-900/50 hover:bg-teal-700 text-teal-300 px-2 py-1 rounded-lg transition-colors">
+          تغییر نقش
+        </button>
+      </td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('کاربران', `${list.length} کاربر`)}
+      <div class="flex gap-3 mb-5">
+        <input id="user-search" type="text" value="${search}" placeholder="جستجو موبایل یا نام..."
+          class="flex-1 bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-teal-500"
+          onkeydown="if(event.key==='Enter') loadUsers(this.value, document.getElementById('role-filter').value)" />
+        <select id="role-filter" onchange="loadUsers(document.getElementById('user-search').value, this.value)"
+          class="bg-slate-800 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500">
+          <option value="">همه نقش‌ها</option>
+          <option value="tenant" ${role==='tenant'?'selected':''}>مستاجر</option>
+          <option value="landlord" ${role==='landlord'?'selected':''}>موجر</option>
+          <option value="agent" ${role==='agent'?'selected':''}>نماینده</option>
+          <option value="admin" ${role==='admin'?'selected':''}>مدیر</option>
+        </select>
+        <button onclick="loadUsers(document.getElementById('user-search').value, document.getElementById('role-filter').value)"
+          class="bg-teal-600 hover:bg-teal-500 text-white px-4 py-2 rounded-lg text-sm transition-colors">جستجو</button>
+      </div>
+      ${tableWrap(['موبایل','نام','نقش','وضعیت','تاریخ ثبت','عملیات'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری کاربران: ' + e.message));
+  }
+}
+
+function openRoleModal(userId, userName, currentRole) {
+  roleModalUserId = userId;
+  document.getElementById('modal-user-name').textContent = userName;
+  document.getElementById('modal-role-select').value = currentRole;
+  document.getElementById('role-modal').classList.remove('hidden');
+}
+
+function closeRoleModal() {
+  document.getElementById('role-modal').classList.add('hidden');
+  roleModalUserId = null;
+}
+
+async function submitRoleChange() {
+  if (!roleModalUserId) return;
+  const newRole = document.getElementById('modal-role-select').value;
+  try {
+    const res = await apiFetch(`/admin/users/${roleModalUserId}/role`, {
+      method: 'PATCH',
+      body: JSON.stringify({ role: newRole })
+    });
+    closeRoleModal();
+    loadUsers();
+  } catch (e) {
+    alert('خطا در تغییر نقش');
+  }
+}
+
+// ── Contracts ─────────────────────────────────────────────────────────────────
+async function loadContracts(status = '') {
+  try {
+    let url = '/admin/contracts?';
+    if (status) url += `status=${encodeURIComponent(status)}&`;
+    const res = await apiFetch(url);
+    const data = res.ok ? await res.json() : {};
+    const list = data.contracts || data.data || data.results || (Array.isArray(data) ? data : []);
+
+    const rows = list.map(c => `<tr>
+      <td class="${tdClass()} font-mono text-xs">${c.contract_number || c.id || '—'}</td>
+      <td class="${tdClass()}">${c.address || c.property_address || '—'}</td>
+      <td class="${tdClass()}">${formatMoney(c.rent_amount || c.monthly_rent)}</td>
+      <td class="${tdClass()}">${statusBadge(c.status)}</td>
+      <td class="${tdClass()}">${formatDate(c.created_at || c.start_date)}</td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('قراردادها', `${list.length} قرارداد`)}
+      <div class="flex gap-3 mb-5">
+        <select id="contract-status-filter" onchange="loadContracts(this.value)"
+          class="bg-slate-800 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500">
+          <option value="">همه وضعیت‌ها</option>
+          <option value="pending" ${status==='pending'?'selected':''}>در انتظار</option>
+          <option value="active" ${status==='active'?'selected':''}>فعال</option>
+          <option value="approved" ${status==='approved'?'selected':''}>تأیید شده</option>
+          <option value="rejected" ${status==='rejected'?'selected':''}>رد شده</option>
+          <option value="closed" ${status==='closed'?'selected':''}>بسته</option>
+        </select>
+      </div>
+      ${tableWrap(['شماره قرارداد','آدرس','اجاره ماهانه','وضعیت','تاریخ'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری قراردادها: ' + e.message));
+  }
+}
+
+// ── Finance ───────────────────────────────────────────────────────────────────
+async function loadFinance() {
+  try {
+    const [walletsRes, summaryRes] = await Promise.all([
+      apiFetch('/admin/finance/wallets'),
+      apiFetch('/admin/finance/summary')
+    ]);
+    const walletsData = walletsRes.ok ? await walletsRes.json() : {};
+    const summaryData = summaryRes.ok ? await summaryRes.json() : {};
+    const wallets = walletsData.wallets || walletsData.data || (Array.isArray(walletsData) ? walletsData : []);
+    const s = summaryData.data || summaryData;
+
+    const rows = wallets.map(w => `<tr>
+      <td class="${tdClass()}">${w.user?.full_name || w.user_name || w.user_id || '—'}</td>
+      <td class="${tdClass()}">${w.user?.mobile || w.mobile || '—'}</td>
+      <td class="${tdClass()} font-semibold text-teal-400">${formatMoney(w.balance)}</td>
+      <td class="${tdClass()}">${formatMoney(w.total_deposited)}</td>
+      <td class="${tdClass()}">${formatMoney(w.total_withdrawn)}</td>
+      <td class="${tdClass()}">${statusBadge(w.status || 'active')}</td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('مالی', 'مدیریت کیف پول و تراکنش‌ها')}
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        ${statCard('موجودی کل', formatMoney(s.total_balance), '💰', 'teal')}
+        ${statCard('کل واریزی', formatMoney(s.total_deposits), '📥', 'blue')}
+        ${statCard('کل برداشت', formatMoney(s.total_withdrawals), '📤', 'purple')}
+        ${statCard('تراکنش‌های امروز', s.today_transactions, '🔄', 'amber')}
+      </div>
+      <h3 class="text-slate-300 font-semibold mb-4">کیف پول کاربران</h3>
+      ${tableWrap(['نام کاربر','موبایل','موجودی','کل واریز','کل برداشت','وضعیت'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری اطلاعات مالی: ' + e.message));
+  }
+}
+
+// ── Agencies ──────────────────────────────────────────────────────────────────
+async function loadAgencies() {
+  try {
+    const res = await apiFetch('/admin/agencies');
+    const data = res.ok ? await res.json() : {};
+    const list = data.agencies || data.data || (Array.isArray(data) ? data : []);
+
+    const rows = list.map(a => `<tr>
+      <td class="${tdClass()}">${a.name || '—'}</td>
+      <td class="${tdClass()}">${a.owner?.full_name || a.owner_name || '—'}</td>
+      <td class="${tdClass()}">${a.phone || a.contact_phone || '—'}</td>
+      <td class="${tdClass()}">${a.city || a.address || '—'}</td>
+      <td class="${tdClass()}">${a.agents_count ?? a.agent_count ?? '—'}</td>
+      <td class="${tdClass()}">${statusBadge(a.status || 'active')}</td>
+      <td class="${tdClass()}">${formatDate(a.created_at)}</td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('آژانس‌ها', `${list.length} آژانس`)}
+      ${tableWrap(['نام آژانس','مالک','تلفن','شهر','تعداد نماینده','وضعیت','تاریخ ثبت'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری آژانس‌ها: ' + e.message));
+  }
+}
+
+// ── Review Queue ──────────────────────────────────────────────────────────────
+async function loadReview() {
+  try {
+    const res = await apiFetch('/admin/review/queue');
+    const data = res.ok ? await res.json() : {};
+    const list = data.items || data.queue || data.data || (Array.isArray(data) ? data : []);
+
+    const rows = list.map(item => `<tr>
+      <td class="${tdClass()} font-mono text-xs">${item.id || '—'}</td>
+      <td class="${tdClass()}">${item.type || item.item_type || '—'}</td>
+      <td class="${tdClass()}">${item.title || item.description || item.subject || '—'}</td>
+      <td class="${tdClass()}">${item.submitted_by?.full_name || item.user_name || '—'}</td>
+      <td class="${tdClass()}">${statusBadge(item.status || 'pending')}</td>
+      <td class="${tdClass()}">${formatDate(item.created_at)}</td>
+      <td class="${tdClass()}">
+        <div class="flex gap-1">
+          <button onclick="reviewAction('${item.id}','approve')"
+            class="text-xs bg-teal-900/50 hover:bg-teal-700 text-teal-300 px-2 py-1 rounded transition-colors">تأیید</button>
+          <button onclick="reviewAction('${item.id}','reject')"
+            class="text-xs bg-rose-900/50 hover:bg-rose-700 text-rose-300 px-2 py-1 rounded transition-colors">رد</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('صف بررسی', `${list.length} مورد در انتظار`)}
+      ${tableWrap(['شناسه','نوع','عنوان','ارسال‌کننده','وضعیت','تاریخ','عملیات'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری صف بررسی: ' + e.message));
+  }
+}
+
+async function reviewAction(id, action) {
+  try {
+    await apiFetch(`/admin/review/${id}/${action}`, { method: 'POST' });
+    loadReview();
+  } catch (e) { alert('خطا در انجام عملیات'); }
+}
+
+// ── Tickets ───────────────────────────────────────────────────────────────────
+async function loadTickets() {
+  try {
+    const res = await apiFetch('/support/admin/tickets');
+    const data = res.ok ? await res.json() : {};
+    const list = data.tickets || data.data || (Array.isArray(data) ? data : []);
+
+    const rows = list.map(t => `<tr>
+      <td class="${tdClass()} font-mono text-xs">#${t.id || '—'}</td>
+      <td class="${tdClass()}">${t.subject || t.title || '—'}</td>
+      <td class="${tdClass()}">${t.user?.full_name || t.user_name || '—'}</td>
+      <td class="${tdClass()}">${t.category || t.department || '—'}</td>
+      <td class="${tdClass()}">${statusBadge(t.status)}</td>
+      <td class="${tdClass()}">${t.priority ? statusBadge(t.priority) : '—'}</td>
+      <td class="${tdClass()}">${formatDate(t.created_at)}</td>
+      <td class="${tdClass()}">
+        <button onclick="alert('مشاهده تیکت #${t.id}')"
+          class="text-xs bg-blue-900/50 hover:bg-blue-700 text-blue-300 px-2 py-1 rounded transition-colors">مشاهده</button>
+      </td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('تیکت‌های پشتیبانی', `${list.length} تیکت`)}
+      ${tableWrap(['شماره','موضوع','کاربر','دسته‌بندی','وضعیت','اولویت','تاریخ','عملیات'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری تیکت‌ها: ' + e.message));
+  }
+}
+
+// ── Blog ──────────────────────────────────────────────────────────────────────
+async function loadBlog() {
+  try {
+    const res = await apiFetch('/admin/blog/posts');
+    const data = res.ok ? await res.json() : {};
+    const list = data.posts || data.data || (Array.isArray(data) ? data : []);
+
+    const rows = list.map(p => `<tr>
+      <td class="${tdClass()}">${p.title || '—'}</td>
+      <td class="${tdClass()}">${p.author?.full_name || p.author_name || '—'}</td>
+      <td class="${tdClass()}">${p.category || '—'}</td>
+      <td class="${tdClass()}">${statusBadge(p.status || (p.is_published ? 'published' : 'draft'))}</td>
+      <td class="${tdClass()}">${p.views_count ?? p.views ?? '—'}</td>
+      <td class="${tdClass()}">${formatDate(p.published_at || p.created_at)}</td>
+      <td class="${tdClass()}">
+        <button onclick="alert('ویرایش پست: ${(p.title||'').replace(/'/g,'')}')"
+          class="text-xs bg-amber-900/50 hover:bg-amber-700 text-amber-300 px-2 py-1 rounded transition-colors">ویرایش</button>
+      </td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('بلاگ', `${list.length} پست`)}
+      ${tableWrap(['عنوان','نویسنده','دسته‌بندی','وضعیت','بازدید','تاریخ','عملیات'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری بلاگ: ' + e.message));
+  }
+}
+
+// ── Withdrawals ───────────────────────────────────────────────────────────────
+async function loadWithdrawals() {
+  try {
+    const res = await apiFetch('/admin/withdrawals');
+    const data = res.ok ? await res.json() : {};
+    const list = data.withdrawals || data.data || (Array.isArray(data) ? data : []);
+
+    const rows = list.map(w => `<tr>
+      <td class="${tdClass()} font-mono text-xs">${w.id || '—'}</td>
+      <td class="${tdClass()}">${w.user?.full_name || w.user_name || '—'}</td>
+      <td class="${tdClass()}">${w.user?.mobile || w.mobile || '—'}</td>
+      <td class="${tdClass()} font-semibold text-amber-400">${formatMoney(w.amount)}</td>
+      <td class="${tdClass()}">${w.bank_name || w.bank || '—'}</td>
+      <td class="${tdClass()} font-mono text-xs">${w.card_number || w.account_number || '—'}</td>
+      <td class="${tdClass()}">${statusBadge(w.status)}</td>
+      <td class="${tdClass()}">${formatDate(w.created_at)}</td>
+      <td class="${tdClass()}">
+        ${w.status === 'pending' ? `
+        <div class="flex gap-1">
+          <button onclick="withdrawalAction('${w.id}','approve')"
+            class="text-xs bg-teal-900/50 hover:bg-teal-700 text-teal-300 px-2 py-1 rounded transition-colors">تأیید</button>
+          <button onclick="withdrawalAction('${w.id}','reject')"
+            class="text-xs bg-rose-900/50 hover:bg-rose-700 text-rose-300 px-2 py-1 rounded transition-colors">رد</button>
+        </div>` : '—'}
+      </td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('تسویه‌ها', `${list.length} درخواست`)}
+      ${tableWrap(['شناسه','نام','موبایل','مبلغ','بانک','شماره کارت','وضعیت','تاریخ','عملیات'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری تسویه‌ها: ' + e.message));
+  }
+}
+
+async function withdrawalAction(id, action) {
+  try {
+    await apiFetch(`/admin/withdrawals/${id}/${action}`, { method: 'POST' });
+    loadWithdrawals();
+  } catch (e) { alert('خطا در انجام عملیات'); }
+}
+
+// ── Reports ───────────────────────────────────────────────────────────────────
+async function loadReports() {
+  try {
+    const res = await apiFetch('/admin/analytics/overview');
+    const data = res.ok ? await res.json() : {};
+    const d = data.data || data;
+
+    const metrics = [
+      ['کل کاربران', d.total_users, '👥'],
+      ['کاربران فعال', d.active_users, '✅'],
+      ['کل قراردادها', d.total_contracts, '📄'],
+      ['قراردادهای فعال', d.active_contracts, '🟢'],
+      ['کل آژانس‌ها', d.total_agencies, '🏢'],
+      ['موجودی کل', formatMoney(d.total_balance), '💰'],
+      ['کل واریزی', formatMoney(d.total_deposits), '📥'],
+      ['کل برداشت', formatMoney(d.total_withdrawals), '📤'],
+      ['تسویه در انتظار', d.pending_withdrawals, '⏳'],
+      ['تیکت‌های باز', d.open_tickets, '🎫'],
+      ['پست‌های بلاگ', d.total_blog_posts, '📝'],
+      ['ثبت‌نام‌های امروز', d.today_registrations, '🆕'],
+    ];
+
+    const cards = metrics.map(([label, value, icon]) =>
+      `<div class="bg-slate-800 border border-slate-700 rounded-xl p-4 flex items-center gap-4">
+        <span class="text-3xl">${icon}</span>
+        <div>
+          <div class="text-slate-400 text-xs">${label}</div>
+          <div class="text-white font-bold text-lg">${value ?? '—'}</div>
+        </div>
+      </div>`
+    ).join('');
+
+    setContent(`
+      ${sectionHeader('گزارش‌ها', 'آمار و تحلیل سیستم')}
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">${cards}</div>
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری گزارش‌ها: ' + e.message));
+  }
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+async function loadSettings() {
+  try {
+    const res = await apiFetch('/admin/settings');
+    const data = res.ok ? await res.json() : {};
+    const settings = data.settings || data.data || (Array.isArray(data) ? data : Object.entries(data).map(([k,v]) => ({key:k, value:v})));
+
+    const rows = settings.map(s => `<tr>
+      <td class="${tdClass()} font-mono text-xs text-teal-400">${s.key || s.name || '—'}</td>
+      <td class="${tdClass()}">${s.description || s.label || '—'}</td>
+      <td class="${tdClass()} font-mono text-sm">${s.value ?? '—'}</td>
+      <td class="${tdClass()}">
+        <button onclick="openSettingModal('${(s.key||s.name||'').replace(/'/g,'')}','${String(s.value||'').replace(/'/g,'')}')"
+          class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-300 px-2 py-1 rounded transition-colors">ویرایش</button>
+      </td>
+    </tr>`).join('');
+
+    setContent(`
+      ${sectionHeader('تنظیمات', 'پیکربندی سیستم')}
+      ${tableWrap(['کلید','توضیحات','مقدار','عملیات'], rows)}
+    `);
+  } catch (e) {
+    setContent(errorBox('خطا در بارگذاری تنظیمات: ' + e.message));
+  }
+}
+
+function openSettingModal(key, value) {
+  settingEditKey = key;
+  document.getElementById('setting-key-label').textContent = key;
+  document.getElementById('setting-value-input').value = value;
+  document.getElementById('setting-modal').classList.remove('hidden');
+}
+
+function closeSettingModal() {
+  document.getElementById('setting-modal').classList.add('hidden');
+  settingEditKey = null;
+}
+
+async function submitSettingEdit() {
+  if (!settingEditKey) return;
+  const newValue = document.getElementById('setting-value-input').value;
+  try {
+    await apiFetch(`/admin/settings/${encodeURIComponent(settingEditKey)}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ value: newValue })
+    });
+    closeSettingModal();
+    loadSettings();
+  } catch (e) {
+    alert('خطا در ذخیره تنظیم');
+  }
+}
+
+// ── Close modals on backdrop click ────────────────────────────────────────────
+document.getElementById('role-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeRoleModal();
+});
+document.getElementById('setting-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeSettingModal();
+});
+
+// ── Start ─────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

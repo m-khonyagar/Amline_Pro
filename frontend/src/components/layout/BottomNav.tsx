@@ -1,8 +1,9 @@
 // filename: src/components/layout/BottomNav.tsx
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
 
-const items = [
+const baseItems = [
   { to: '/', label: 'خانه', icon: '🏠' },
   { to: '/market', label: 'بازار', icon: '🏙️' },
   { to: '/contracts', label: 'قراردادها', icon: '📄' },
@@ -10,6 +11,12 @@ const items = [
 ]
 
 export function BottomNav() {
+  const { user } = useAuth()
+  const items =
+    user?.role === 'admin'
+      ? [...baseItems.slice(0, 3), { to: '/admin', label: 'ادمین', icon: '⚙️' }, baseItems[3]]
+      : baseItems
+
   return (
     <nav className="bottom-nav" aria-label="ناوبری موبایل">
       {items.map((item) => (

@@ -66,6 +66,18 @@ class Property(Base, UUIDMixin, TimestampMixin):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     features: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
 
+    # امکانات تأسیساتی
+    bathroom_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    heating_system: Mapped[str | None] = mapped_column(String(100), nullable=True)   # شوفاژ، گرمایش از کف، ...
+    cooling_system: Mapped[str | None] = mapped_column(String(100), nullable=True)   # کولر، اسپلیت، ...
+    kitchen_type: Mapped[str | None] = mapped_column(String(100), nullable=True)     # اپن، بسته، ...
+    has_water: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    has_electricity: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    has_gas: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    has_sewage: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    has_telephone: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    other_amenities: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+
     owner = relationship("User", foreign_keys=[owner_id])
 
     __table_args__ = (

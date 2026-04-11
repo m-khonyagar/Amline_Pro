@@ -57,7 +57,16 @@ const contractTypes: ContractTypeOption[] = [
   },
 ]
 
-/** برچسب‌های ۸ مرحلهٔ محتوا (بدون مرحلهٔ انتخاب نوع) */
+/** مراحل تکمیلی مواد ۶ تا ۹ + مرور نهایی (فقط اجاره و اجاره به شرط تملیک) */
+export const RENT_EXTENDED_STEP_TITLES = [
+  'ماده ۶ — حقوق و تعهدات مستاجر',
+  'ماده ۷ — حقوق و تعهدات مالک',
+  'ماده ۸ — حقوق و تعهدات طرفین',
+  'ماده ۹ — حقوق و تعهدات املاین',
+  'مرور نهایی قرارداد',
+] as const
+
+/** برچسب‌های مراحل محتوا (بدون مرحلهٔ انتخاب نوع) — اجاره/اجاره به شرط تملیک: ۱۳ مرحله شامل مواد ۶–۹ */
 export function getContentStepLabels(kind: ContractKind): string[] {
   switch (kind) {
     case 'sale':
@@ -114,6 +123,7 @@ export function getContentStepLabels(kind: ContractKind): string[] {
         'شرایط خرید در پایان',
         'شاهدان',
         'امضا',
+        ...RENT_EXTENDED_STEP_TITLES,
       ]
     case 'rent':
     default:
@@ -126,6 +136,7 @@ export function getContentStepLabels(kind: ContractKind): string[] {
         'شرایط مالی',
         'شاهدان',
         'امضا و کمیسیون',
+        ...RENT_EXTENDED_STEP_TITLES,
       ]
   }
 }

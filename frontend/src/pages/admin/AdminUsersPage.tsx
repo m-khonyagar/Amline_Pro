@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import axios from 'axios'
+import { CheckCircleIcon, PencilIcon, XCircleIcon } from '@heroicons/react/24/outline'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { PaginationBar } from '@/components/admin/PaginationBar'
@@ -14,6 +15,7 @@ type UserRow = {
   id: string
   mobile: string
   full_name: string | null
+  national_code: string | null
   role: string
   trust_score: number
   is_active: boolean
@@ -22,6 +24,7 @@ type UserRow = {
 
 type ListResponse = {
   items: UserRow[]
+  users: UserRow[]
   total: number
   page: number
   pages: number
@@ -35,14 +38,31 @@ const ROLES = [
   { value: 'user', label: 'کاربر' },
   { value: 'agent', label: 'مشاور' },
   { value: 'admin', label: 'ادمین' },
-  { value: 'moderator', label: 'ناظر' },
+  { value: 'moderator', label: 'مدیریت' },
 ]
+
+const ROLE_OPTIONS = [
+  { value: 'user', label: 'کاربر' },
+  { value: 'agent', label: 'مشاور' },
+  { value: 'moderator', label: 'مدیریت' },
+  { value: 'admin', label: 'ادمین' },
+]
+
+function getRoleBadgeClass(role: string) {
+  const colors: Record<string, string> = {
+    admin: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200',
+    agent: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200',
+    user: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200',
+    moderator: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100',
+  }
+  return colors[role] ?? 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
+}
 
 export function AdminUsersPage() {
   const { showToast } = useToast()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
-  const limit = 15
+  const limit = 20
   const [search, setSearch] = useState('')
   const [searchDebounced, setSearchDebounced] = useState('')
   const [role, setRole] = useState('')
@@ -65,6 +85,34 @@ export function AdminUsersPage() {
     },
   })
 
+  const invalidate = () => void qc.invalidateQueries({ queryKey: ['admin-users'] })
+
+  const updateRoleMutation = useMutation({
+    mutationFn: async ({ userId, role: r }: { userId: string; role: string }) => {
+      await api.patch(`/admin/users/${userId}/role`, { role: r })
+    },
+    onSuccess: () => {
+      showToast('نقش کاربر به‌روزرسانی شد', 'success')
+      invalidate()
+    },
+    onError: (e) => {
+      showToast(axios.isAxiosError(e) ? String(e.response?.data?.detail ?? 'خطا') : 'خطا', 'error')
+    },
+  })
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ userId, isActive }: { userId: string; isActive: boolean }) => {
+      await api.patch(`/admin/users/${userId}/status`, { is_active: isActive })
+    },
+    onSuccess: () => {
+      showToast('وضعیت کاربر به‌روزرسانی شد', 'success')
+      invalidate()
+    },
+    onError: (e) => {
+      showToast(axios.isAxiosError(e) ? String(e.response?.data?.detail ?? 'خطا') : 'خطا', 'error')
+    },
+  })
+
   const patchMutation = useMutation({
     mutationFn: async ({ id, body }: { id: string; body: { is_active?: boolean; role?: string } }) => {
       await api.patch(`/admin/users/${id}`, body)
@@ -72,7 +120,7 @@ export function AdminUsersPage() {
     onSuccess: () => {
       showToast('ذخیره شد', 'success')
       setEditUser(null)
-      void qc.invalidateQueries({ queryKey: ['admin-users'] })
+      invalidate()
     },
     onError: (e) => {
       showToast(axios.isAxiosError(e) ? String(e.response?.data?.detail ?? 'خطا') : 'خطا', 'error')
@@ -84,20 +132,29 @@ export function AdminUsersPage() {
     setPage(1)
   }
 
-  const items = data?.items ?? []
+  const items = data?.items ?? data?.users ?? []
   const total = data?.total ?? 0
   const pages = data?.pages ?? 1
+
+  const roleBusy = (id: string) =>
+    updateRoleMutation.isPending && updateRoleMutation.variables?.userId === id
+  const statusBusy = (id: string) =>
+    updateStatusMutation.isPending && updateStatusMutation.variables?.userId === id
 
   return (
     <div className="space-y-4" dir="rtl">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">کاربران</h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">مدیریت نقش، جستجو و وضعیت فعال بودن</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">مدیریت کاربران</h1>
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+          جستجو بر اساس موبایل، نام و کد ملی؛ تغییر نقش و وضعیت
+        </p>
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 md:flex-row md:flex-wrap md:items-end">
         <label className="min-w-[200px] flex-1">
-          <span className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">جستجو (موبایل / نام)</span>
+          <span className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+            جستجو (موبایل، نام، کد ملی)
+          </span>
           <input
             className={inputClass}
             value={search}
@@ -155,9 +212,10 @@ export function AdminUsersPage() {
                 <tr>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">موبایل</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">نام</th>
+                  <th className="px-3 py-2 text-xs font-medium text-gray-500">کد ملی</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">نقش</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">امتیاز</th>
-                  <th className="px-3 py-2 text-xs font-medium text-gray-500">فعال</th>
+                  <th className="px-3 py-2 text-xs font-medium text-gray-500">وضعیت</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">عملیات</th>
                 </tr>
               </thead>
@@ -168,46 +226,69 @@ export function AdminUsersPage() {
                       {u.mobile}
                     </td>
                     <td className="px-3 py-2 text-sm">{u.full_name ?? '—'}</td>
-                    <td className="px-3 py-2 text-sm">{u.role}</td>
-                    <td className="px-3 py-2 text-sm">{u.trust_score}</td>
-                    <td className="px-3 py-2 text-sm">
-                      <span
+                    <td className="whitespace-nowrap px-3 py-2 font-mono text-xs" dir="ltr">
+                      {u.national_code ?? '—'}
+                    </td>
+                    <td className="px-3 py-2">
+                      <select
+                        value={u.role}
+                        disabled={roleBusy(u.id)}
+                        onChange={(e) =>
+                          updateRoleMutation.mutate({ userId: u.id, role: e.target.value })
+                        }
                         className={cn(
-                          'rounded-full px-2 py-0.5 text-xs',
-                          u.is_active
-                            ? 'bg-green-100 text-green-800 dark:bg-green-900/40'
-                            : 'bg-red-100 text-red-800 dark:bg-red-900/40'
+                          'max-w-[10rem] rounded-lg px-2 py-1.5 text-sm outline-none ring-1 ring-black/5 dark:ring-white/10',
+                          getRoleBadgeClass(u.role)
                         )}
                       >
-                        {u.is_active ? 'بله' : 'خیر'}
-                      </span>
+                        {ROLE_OPTIONS.map((r) => (
+                          <option key={r.value} value={r.value}>
+                            {r.label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="px-3 py-2 text-sm">{u.trust_score}</td>
+                    <td className="px-3 py-2">
+                      <button
+                        type="button"
+                        disabled={statusBusy(u.id)}
+                        onClick={() =>
+                          updateStatusMutation.mutate({ userId: u.id, isActive: !u.is_active })
+                        }
+                        className={cn(
+                          'flex items-center gap-1 rounded-lg px-2 py-1 text-sm transition-colors',
+                          u.is_active
+                            ? 'text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/40'
+                            : 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40'
+                        )}
+                      >
+                        {u.is_active ? (
+                          <>
+                            <CheckCircleIcon className="h-4 w-4 shrink-0" aria-hidden />
+                            فعال
+                          </>
+                        ) : (
+                          <>
+                            <XCircleIcon className="h-4 w-4 shrink-0" aria-hidden />
+                            غیرفعال
+                          </>
+                        )}
+                      </button>
                     </td>
                     <td className="whitespace-nowrap px-3 py-2">
-                      <div className="flex flex-wrap gap-1 justify-end">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setEditUser(u)
-                            setEditRole(u.role)
-                            setEditActive(u.is_active)
-                          }}
-                        >
-                          ویرایش
-                        </Button>
-                        <Button
-                          type="button"
-                          variant={u.is_active ? 'danger' : 'secondary'}
-                          size="sm"
-                          loading={patchMutation.isPending}
-                          onClick={() =>
-                            patchMutation.mutate({ id: u.id, body: { is_active: !u.is_active } })
-                          }
-                        >
-                          {u.is_active ? 'غیرفعال' : 'فعال‌سازی'}
-                        </Button>
-                      </div>
+                      <button
+                        type="button"
+                        className="rounded-lg p-2 text-primary hover:bg-primary/10 dark:text-accent dark:hover:bg-accent/10"
+                        title="ویرایش جزئیات"
+                        onClick={() => {
+                          setEditUser(u)
+                          setEditRole(u.role)
+                          setEditActive(u.is_active)
+                        }}
+                      >
+                        <PencilIcon className="h-5 w-5" aria-hidden />
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -221,12 +302,7 @@ export function AdminUsersPage() {
         </>
       )}
 
-      <Modal
-        open={!!editUser}
-        onClose={() => setEditUser(null)}
-        title="ویرایش کاربر"
-        size="md"
-      >
+      <Modal open={!!editUser} onClose={() => setEditUser(null)} title="ویرایش کاربر" size="md">
         {editUser ? (
           <div className="space-y-4 text-right">
             <p className="text-sm text-gray-600 dark:text-gray-400" dir="ltr">
@@ -239,17 +315,18 @@ export function AdminUsersPage() {
                 value={editRole}
                 onChange={(e) => setEditRole(e.target.value)}
               >
-                <option value="user">کاربر</option>
-                <option value="agent">مشاور</option>
-                <option value="admin">ادمین</option>
-                <option value="moderator">ناظر</option>
+                {ROLE_OPTIONS.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={editActive} onChange={(e) => setEditActive(e.target.checked)} />
               <span className="text-sm">حساب فعال</span>
             </label>
-            <div className="flex gap-2 justify-end">
+            <div className="flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setEditUser(null)}>
                 انصراف
               </Button>
@@ -259,7 +336,10 @@ export function AdminUsersPage() {
                 onClick={() =>
                   patchMutation.mutate({
                     id: editUser.id,
-                    body: { role: editRole as 'user' | 'agent' | 'admin' | 'moderator', is_active: editActive },
+                    body: {
+                      role: editRole as 'user' | 'agent' | 'admin' | 'moderator',
+                      is_active: editActive,
+                    },
                   })
                 }
               >

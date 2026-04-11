@@ -17,11 +17,13 @@ type ContractRow = {
   rent_amount: number
   deposit_amount: number
   status: string
+  tracking_code: string | null
   created_at: string | null
 }
 
 type ListResponse = {
   items: ContractRow[]
+  contracts: ContractRow[]
   total: number
   page: number
   pages: number
@@ -86,15 +88,17 @@ export function AdminContractsPage() {
     },
   })
 
-  const items = data?.items ?? []
+  const items = data?.items ?? data?.contracts ?? []
   const total = data?.total ?? 0
   const pages = data?.pages ?? 1
 
   return (
     <div className="space-y-4" dir="rtl">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">قراردادها</h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">فیلتر، جستجو و تغییر وضعیت توسط ادمین</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">مدیریت قراردادها</h1>
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+          فیلتر، جستجو و تغییر وضعیت؛ نمایش کد رهگیری در صورت ثبت
+        </p>
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 md:flex-row md:flex-wrap md:items-end">
@@ -147,6 +151,7 @@ export function AdminContractsPage() {
               <thead className="bg-gray-50 dark:bg-gray-900">
                 <tr>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">شماره</th>
+                  <th className="px-3 py-2 text-xs font-medium text-gray-500">کد رهگیری</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">آدرس</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">اجاره</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">وضعیت</th>
@@ -157,6 +162,9 @@ export function AdminContractsPage() {
                 {items.map((c) => (
                   <tr key={c.id} className="bg-white dark:bg-gray-950">
                     <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">{c.contract_number}</td>
+                    <td className="whitespace-nowrap px-3 py-2 font-mono text-xs" dir="ltr" title={c.tracking_code ?? ''}>
+                      {c.tracking_code ?? '—'}
+                    </td>
                     <td className="max-w-xs truncate px-3 py-2">{c.property_address}</td>
                     <td className="whitespace-nowrap px-3 py-2">{formatPrice(c.rent_amount)}</td>
                     <td className="px-3 py-2">{STATUS_LABELS[c.status] ?? c.status}</td>

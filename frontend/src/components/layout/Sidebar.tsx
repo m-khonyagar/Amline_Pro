@@ -1,5 +1,6 @@
 // filename: src/components/layout/Sidebar.tsx
 import { NavLink } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/utils'
 
 const links = [
@@ -23,6 +24,7 @@ type SidebarProps = {
 }
 
 export function Sidebar({ open, onClose }: SidebarProps) {
+  const { user } = useAuth()
   return (
     <>
       <div
@@ -59,6 +61,22 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               {l.label}
             </NavLink>
           ))}
+          {user?.role === 'admin' ? (
+            <NavLink
+              to="/admin"
+              onClick={onClose}
+              className={({ isActive }) =>
+                cn(
+                  'rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
+                  isActive
+                    ? 'bg-primary text-white dark:bg-accent dark:text-gray-900'
+                    : 'text-primary hover:bg-primary/10 dark:text-accent dark:hover:bg-accent/10'
+                )
+              }
+            >
+              پنل ادمین
+            </NavLink>
+          ) : null}
         </nav>
       </aside>
     </>

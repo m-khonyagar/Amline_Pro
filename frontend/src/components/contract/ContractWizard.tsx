@@ -17,12 +17,18 @@ import { FigmaExtendedRentWizard } from '@/components/contract/FigmaExtendedRent
 import {
   clearDraft,
   defaultContractWizardState,
+  formatRentArticlesForTermsNotes,
   loadDraft,
   saveDraft,
   type ContractKind,
   type ContractWizardState,
   type WizardRole,
 } from '@/lib/contractWizardState'
+import { ContractReviewAllStep } from '@/components/contract/steps/ContractReviewAllStep'
+import { MutualRightsStep } from '@/components/contract/steps/MutualRightsStep'
+import { OwnerRightsStep } from '@/components/contract/steps/OwnerRightsStep'
+import { PlatformRightsStep } from '@/components/contract/steps/PlatformRightsStep'
+import { TenantRightsStep } from '@/components/contract/steps/TenantRightsStep'
 import api from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useToast } from '@/hooks/useToast'
@@ -116,7 +122,6 @@ export function ContractWizard({
     return () => clearInterval(id)
   }, [])
 
-  const totalSteps = hasTypeStep ? 9 : 8
   const step = state.step
 
   const contentStep = hasTypeStep ? step - 1 : step
@@ -124,6 +129,18 @@ export function ContractWizard({
 
   const kind = (state.contractType || 'rent') as ContractKind
   const labels = useMemo(() => getContentStepLabels(kind), [kind])
+  const hasRentArticleSteps = labels.length > 8
+  const contentStepCount = labels.length
+  const totalSteps = hasTypeStep ? contentStepCount + 1 : contentStepCount
+
+  /** اگر نوع قرارداد یا تعداد مراحل عوض شود (یا پیش‌نویس قدیمی باشد)، از گیر کردن روی مرحلهٔ نامعتبر جلوگیری می‌کند */
+  useEffect(() => {
+    setState((s) => {
+      const max = totalSteps - 1
+      if (s.step <= max) return s
+      return { ...s, step: Math.max(0, max) }
+    })
+  }, [totalSteps])
 
   const progress = ((step + 1) / totalSteps) * 100
 
@@ -143,6 +160,11 @@ export function ContractWizard({
 
   const canNext = useMemo(() => {
     if (isTypePick) return !!state.contractType
+    if (hasRentArticleSteps && contentStep >= 8 && contentStep <= 10) return true
+    if (hasRentArticleSteps && contentStep === 11) {
+      return state.platform_rules_ack && state.platform_data_usage_ack
+    }
+    if (hasRentArticleSteps && contentStep === 12) return state.finalReviewAck
     switch (contentStep) {
       case 0:
         return !!state.role
@@ -183,7 +205,7 @@ export function ContractWizard({
       default:
         return false
     }
-  }, [contentStep, financialIsRentLike, isTypePick, kind, state])
+  }, [contentStep, financialIsRentLike, hasRentArticleSteps, isTypePick, kind, state])
 
   const go = (dir: -1 | 1) => {
     if (dir === -1) setFieldErrors({})
@@ -249,6 +271,17 @@ export function ContractWizard({
       case 7:
         if (!state.agreedTerms) e.agreedTerms = 'پذیرش شرایط الزامی است'
         break
+      case 11:
+        if (hasRentArticleSteps) {
+          if (!state.platform_rules_ack) e.platform_rules_ack = 'قوانین سامانه املاین را بپذیرید'
+          if (!state.platform_data_usage_ack) e.platform_data_usage_ack = 'موافقت با پردازش داده را بپذیرید'
+        }
+        break
+      case 12:
+        if (hasRentArticleSteps && !state.finalReviewAck) {
+          e.finalReviewAck = 'مرور نهایی را تأیید کنید'
+        }
+        break
       default:
         break
     }
@@ -298,7 +331,15 @@ export function ContractWizard({
         unit_number: state.unitNumber || undefined,
         contractor_name: state.contractorName || undefined,
         land_description: state.landDescription || undefined,
-        terms_notes: state.termsNotes || undefined,
+        terms_notes: (() => {
+          const base = state.termsNotes?.trim() ?? ''
+          if (kind === 'rent' || kind === 'lease_to_own') {
+            const ext = formatRentArticlesForTermsNotes(state)
+            const merged = [base, ext].filter(Boolean).join('\n\n')
+            return merged || undefined
+          }
+          return base || undefined
+        })(),
       })
 
       clearDraft()
@@ -813,6 +854,26 @@ export function ContractWizard({
               </p>
             ) : null}
           </div>
+        )}
+
+        {!isTypePick && hasRentArticleSteps && contentStep === 8 && (
+          <TenantRightsStep state={state} set={set} />
+        )}
+
+        {!isTypePick && hasRentArticleSteps && contentStep === 9 && (
+          <OwnerRightsStep state={state} set={set} />
+        )}
+
+        {!isTypePick && hasRentArticleSteps && contentStep === 10 && (
+          <MutualRightsStep state={state} set={set} />
+        )}
+
+        {!isTypePick && hasRentArticleSteps && contentStep === 11 && (
+          <PlatformRightsStep state={state} set={set} fieldErrors={fieldErrors} />
+        )}
+
+        {!isTypePick && hasRentArticleSteps && contentStep === 12 && (
+          <ContractReviewAllStep state={state} set={set} fieldErrors={fieldErrors} />
         )}
       </Card>
 

@@ -5,7 +5,7 @@ from app.api.v1.endpoints import (
     admin_review, admin_audit, admin_settings, admin_users,
     support, property, ratings, consultant,
     contracts_specialized, ml_endpoints, contract_installments, contracts_unified,
-    inquiries,
+    inquiries, agent_team, contract_articles, blog, admin_panel, lease_flow,
 )
 from app.api.v1.websocket_routes import router as ws_router
 
@@ -32,4 +32,9 @@ router.include_router(ml_endpoints.router)
 router.include_router(contract_installments.router)
 router.include_router(contracts_unified.router)
 router.include_router(inquiries.router)
+router.include_router(agent_team.router)
+router.include_router(contract_articles.router)
+router.include_router(blog.router)
+router.include_router(admin_panel.router)
+router.include_router(lease_flow.router)
 router.include_router(ws_router)

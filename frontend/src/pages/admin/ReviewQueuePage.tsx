@@ -22,6 +22,7 @@ type QueueItem = {
 
 type ListResponse = {
   items: QueueItem[]
+  queue?: QueueItem[]
   total: number
   page: number
   pages: number
@@ -47,7 +48,7 @@ export function ReviewQueuePage() {
   const { showToast } = useToast()
   const qc = useQueryClient()
   const [page, setPage] = useState(1)
-  const limit = 15
+  const limit = 20
   const [itemType, setItemType] = useState('')
   const [reviewStatus, setReviewStatus] = useState('pending')
 
@@ -117,7 +118,7 @@ export function ReviewQueuePage() {
     setChangesJson('{\n  "message": ""\n}')
   }
 
-  const items = data?.items ?? []
+  const items = data?.items ?? data?.queue ?? []
   const total = data?.total ?? 0
   const pages = data?.pages ?? 1
 
@@ -127,7 +128,9 @@ export function ReviewQueuePage() {
     <div className="space-y-4" dir="rtl">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-50">صف بررسی</h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">تأیید، رد یا درخواست اصلاح برای آیتم‌های ارسالی</p>
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+          تأیید، رد یا درخواست اصلاح برای آیتم‌های ارسالی (آگهی، قرارداد، آژانس)
+        </p>
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 md:flex-row md:items-end">
@@ -178,6 +181,7 @@ export function ReviewQueuePage() {
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">نوع</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">شناسه مرجع</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">وضعیت</th>
+                  <th className="px-3 py-2 text-xs font-medium text-gray-500">ارسال‌کننده</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">زمان</th>
                   <th className="px-3 py-2 text-xs font-medium text-gray-500">عملیات</th>
                 </tr>
@@ -201,6 +205,9 @@ export function ReviewQueuePage() {
                       >
                         {STATUS_LABEL[row.status] ?? row.status}
                       </span>
+                    </td>
+                    <td className="max-w-[100px] truncate px-3 py-2 font-mono text-xs text-gray-600 dark:text-gray-400" dir="ltr" title={row.submitted_by}>
+                      {row.submitted_by ? row.submitted_by.slice(0, 8) + '…' : '—'}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-xs text-gray-500">
                       {new Date(row.submitted_at).toLocaleString('fa-IR')}

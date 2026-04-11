@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amline Platform - پورتال تست</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Vazirmatn', sans-serif; }
+  .card-hover { transition: all 0.2s; }
+  .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+</style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 flex items-center justify-center p-6">
+
+<div class="max-w-5xl w-full">
+  <!-- Header -->
+  <div class="text-center mb-12">
+    <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur px-6 py-3 rounded-full mb-6">
+      <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+      <span class="text-white/80 text-sm">Backend: http://localhost:8000 — آنلاین</span>
+    </div>
+    <h1 class="text-5xl font-black text-white mb-3">🏠 Amline Platform</h1>
+    <p class="text-white/60 text-lg">پورتال تست — انتخاب پنل مورد نظر</p>
+  </div>
+
+  <!-- Panels Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+    <!-- Admin Panel -->
+    <a href="admin.html" class="card-hover block bg-gradient-to-br from-red-500 to-rose-700 rounded-2xl p-8 text-white shadow-xl">
+      <div class="text-5xl mb-4">🛡️</div>
+      <h2 class="text-2xl font-bold mb-2">پنل ادمین</h2>
+      <p class="text-white/70 text-sm mb-6">مدیریت کامل پلتفرم، کاربران، قراردادها، مالی و تنظیمات</p>
+      <div class="space-y-1 text-xs text-white/60">
+        <div>✓ مدیریت کاربران و نقش‌ها</div>
+        <div>✓ قراردادها و تأیید کارشناسی</div>
+        <div>✓ مالی، کیف پول، تسویه</div>
+        <div>✓ آژانس‌ها و مشاوران</div>
+        <div>✓ گزارش‌ها و آنالیتیکس</div>
+        <div>✓ تنظیمات سیستم</div>
+      </div>
+      <div class="mt-6 bg-white/20 rounded-xl px-4 py-2 text-center font-semibold">ورود به پنل ادمین ←</div>
+    </a>
+
+    <!-- User Panel -->
+    <a href="user.html" class="card-hover block bg-gradient-to-br from-teal-500 to-emerald-700 rounded-2xl p-8 text-white shadow-xl">
+      <div class="text-5xl mb-4">👤</div>
+      <h2 class="text-2xl font-bold mb-2">پنل کاربر</h2>
+      <p class="text-white/70 text-sm mb-6">مدیریت قراردادها، ملک‌ها، کیف پول و پشتیبانی</p>
+      <div class="space-y-1 text-xs text-white/60">
+        <div>✓ قراردادهای اجاره و فروش</div>
+        <div>✓ مدیریت ملک‌ها</div>
+        <div>✓ کیف پول و تراکنش‌ها</div>
+        <div>✓ تیکت پشتیبانی</div>
+        <div>✓ اعلان‌ها</div>
+        <div>✓ امتیازدهی</div>
+      </div>
+      <div class="mt-6 bg-white/20 rounded-xl px-4 py-2 text-center font-semibold">ورود به پنل کاربر ←</div>
+    </a>
+
+    <!-- Consultant Panel -->
+    <a href="consultant.html" class="card-hover block bg-gradient-to-br from-violet-500 to-purple-700 rounded-2xl p-8 text-white shadow-xl">
+      <div class="text-5xl mb-4">🏢</div>
+      <h2 class="text-2xl font-bold mb-2">پنل مشاور</h2>
+      <p class="text-white/70 text-sm mb-6">تقویم بازدید، آکادمی، کیف پول و همکاری</p>
+      <div class="space-y-1 text-xs text-white/60">
+        <div>✓ تقویم بازدیدها</div>
+        <div>✓ آکادمی آموزشی</div>
+        <div>✓ کیف پول و تسویه</div>
+        <div>✓ همکاری با مشاوران</div>
+        <div>✓ تیم و سهمیه</div>
+        <div>✓ فلو قرارداد اجاره</div>
+      </div>
+      <div class="mt-6 bg-white/20 rounded-xl px-4 py-2 text-center font-semibold">ورود به پنل مشاور ←</div>
+    </a>
+  </div>
+
+  <!-- API Status -->
+  <div class="mt-8 bg-white/5 backdrop-blur rounded-2xl p-6">
+    <h3 class="text-white font-semibold mb-4">وضعیت سرویس‌ها</h3>
+    <div id="status-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="bg-white/10 rounded-xl p-3 text-center">
+        <div class="text-2xl mb-1">⚡</div>
+        <div class="text-white text-xs font-medium">Backend</div>
+        <div id="st-backend" class="text-yellow-400 text-xs mt-1">بررسی...</div>
+      </div>
+      <div class="bg-white/10 rounded-xl p-3 text-center">
+        <div class="text-2xl mb-1">🗄️</div>
+        <div class="text-white text-xs font-medium">PostgreSQL</div>
+        <div id="st-pg" class="text-yellow-400 text-xs mt-1">بررسی...</div>
+      </div>
+      <div class="bg-white/10 rounded-xl p-3 text-center">
+        <div class="text-2xl mb-1">⚡</div>
+        <div class="text-white text-xs font-medium">Redis</div>
+        <div id="st-redis" class="text-yellow-400 text-xs mt-1">بررسی...</div>
+      </div>
+      <div class="bg-white/10 rounded-xl p-3 text-center">
+        <div class="text-2xl mb-1">📚</div>
+        <div class="text-white text-xs font-medium">Swagger Docs</div>
+        <a href="http://localhost:8000/docs" target="_blank" class="text-teal-400 text-xs mt-1 block hover:underline">باز کردن ←</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-center text-white/30 text-xs mt-6">Amline Platform v1.0 — Backend: localhost:8000</p>
+</div>
+
+<script>
+async function checkStatus() {
+  try {
+    const r = await fetch('http://localhost:8000/health/detailed');
+    const d = await r.json();
+    document.getElementById('st-backend').textContent = d.status === 'ok' ? '✅ آنلاین' : '❌ خطا';
+    document.getElementById('st-backend').className = 'text-green-400 text-xs mt-1';
+    document.getElementById('st-pg').textContent = d.services?.postgres?.status === 'ok' ? `✅ ${d.services.postgres.latency_ms}ms` : '❌ خطا';
+    document.getElementById('st-pg').className = 'text-green-400 text-xs mt-1';
+    document.getElementById('st-redis').textContent = d.services?.redis?.status === 'ok' ? `✅ ${d.services.redis.latency_ms}ms` : '❌ خطا';
+    document.getElementById('st-redis').className = 'text-green-400 text-xs mt-1';
+  } catch(e) {
+    ['st-backend','st-pg','st-redis'].forEach(id => {
+      document.getElementById(id).textContent = '❌ خطا';
+      document.getElementById(id).className = 'text-red-400 text-xs mt-1';
+    });
+  }
+}
+checkStatus();
+</script>
+</body>
+</html>
