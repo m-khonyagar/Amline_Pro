@@ -7,6 +7,11 @@ import { Modal } from '@/components/ui/Modal'
 import { AcademyPage } from '@/pages/consultant/AcademyPage'
 import { CollaborationsPage } from '@/pages/consultant/CollaborationsPage'
 import { CommissionWithdrawPage } from '@/pages/consultant/CommissionWithdrawPage'
+import { CommissionsPage } from '@/pages/consultant/CommissionsPage'
+import { ConsultantDashboard } from '@/pages/consultant/ConsultantDashboard'
+import { LeadsPage } from '@/pages/consultant/LeadsPage'
+import { ListingsPage } from '@/pages/consultant/ListingsPage'
+import { MessagesPage } from '@/pages/consultant/MessagesPage'
 import { TeamManagementPage } from '@/pages/consultant/TeamManagementPage'
 import { VisitCalendarPage } from '@/pages/consultant/VisitCalendarPage'
 import { STORAGE_ADVISOR_KEY } from '@/lib/constants'
@@ -123,20 +128,11 @@ export function AdvisorDashboard() {
   const body = useMemo(() => {
     switch (active) {
       case 'dashboard':
-        return (
-          <div className="grid gap-4 md:grid-cols-3">
-            {['سرنخ جدید', 'بازدید امروز', 'کمیسیون ماه'].map((t) => (
-              <Card key={t}>
-                <p className="text-sm text-gray-500">{t}</p>
-                <p className="mt-2 text-2xl font-bold text-primary dark:text-accent">—</p>
-              </Card>
-            ))}
-          </div>
-        )
+        return <ConsultantDashboard />
       case 'leads':
-        return <Card>لیست سرنخ‌ها (دمو)</Card>
+        return <LeadsPage />
       case 'listings':
-        return <Card>آگهی‌های من (دمو)</Card>
+        return <ListingsPage />
       case 'team':
         return <TeamManagementPage />
       case 'collaborations':
@@ -144,11 +140,11 @@ export function AdvisorDashboard() {
       case 'calendar':
         return <VisitCalendarPage />
       case 'commissions':
-        return <Card>گزارش کمیسیون (دمو)</Card>
+        return <CommissionsPage />
       case 'withdraw':
         return <CommissionWithdrawPage />
       case 'messages':
-        return <Card>صندوق پیام‌ها (دمو)</Card>
+        return <MessagesPage />
       case 'academy':
         return <AcademyPage />
       case 'profile':

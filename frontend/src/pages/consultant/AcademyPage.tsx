@@ -4,57 +4,39 @@ import { useQuery } from '@tanstack/react-query'
 import api from '@/lib/api'
 import { cn } from '@/lib/utils'
 
-interface Course {
+interface AcademyContent {
   id: string
   title: string
   description: string
   duration_minutes: number
-  level: 'beginner' | 'intermediate' | 'advanced'
+  difficulty: string
+  content_type: string
   category: string
   thumbnail_url?: string
 }
 
-interface Article {
-  id: string
-  title: string
-  summary: string
-  read_time_minutes: number
-  category: string
-}
-
-function normalizeCourses(payload: unknown): Course[] {
+function normalizeContents(payload: unknown): AcademyContent[] {
   if (!payload || typeof payload !== 'object') return []
-  const o = payload as { courses?: Course[]; items?: Course[] }
-  return o.courses ?? o.items ?? []
-}
-
-function normalizeArticles(payload: unknown): Article[] {
-  if (!payload || typeof payload !== 'object') return []
-  const o = payload as { articles?: Article[]; items?: Article[] }
-  return o.articles ?? o.items ?? []
+  const o = payload as { contents?: AcademyContent[]; items?: AcademyContent[] }
+  return o.contents ?? o.items ?? []
 }
 
 export function AcademyPage() {
-  const [activeTab, setActiveTab] = useState<'courses' | 'articles'>('courses')
+  const [activeTab, setActiveTab] = useState<'video' | 'article'>('video')
   const [selectedCategory, setSelectedCategory] = useState('all')
 
-  const { data: courses = [], isLoading: loadingCourses } = useQuery({
-    queryKey: ['academy-courses', selectedCategory],
-    queryFn: async () => {
-      const { data } = await api.get<unknown>('/consultant/academy/courses', {
-        params: { category: selectedCategory !== 'all' ? selectedCategory : undefined },
-      })
-      return normalizeCourses(data)
-    },
-  })
+  const contentType = activeTab === 'video' ? 'video' : 'article'
 
-  const { data: articles = [], isLoading: loadingArticles } = useQuery({
-    queryKey: ['academy-articles', selectedCategory],
+  const { data: contents = [], isLoading } = useQuery({
+    queryKey: ['academy-contents', contentType, selectedCategory],
     queryFn: async () => {
-      const { data } = await api.get<unknown>('/consultant/academy/articles', {
-        params: { category: selectedCategory !== 'all' ? selectedCategory : undefined },
+      const { data } = await api.get<unknown>('/consultant/academy/contents', {
+        params: {
+          type: contentType,
+          category: selectedCategory !== 'all' ? selectedCategory : undefined,
+        },
       })
-      return normalizeArticles(data)
+      return normalizeContents(data)
     },
   })
 
@@ -110,10 +92,10 @@ export function AcademyPage() {
       <div className="flex gap-4 border-b border-gray-200 dark:border-gray-800">
         <button
           type="button"
-          onClick={() => setActiveTab('courses')}
+          onClick={() => setActiveTab('video')}
           className={cn(
             'pb-2 text-sm font-medium transition',
-            activeTab === 'courses'
+            activeTab === 'video'
               ? 'border-b-2 border-primary text-primary dark:border-accent dark:text-accent'
               : 'text-gray-500'
           )}
@@ -122,10 +104,10 @@ export function AcademyPage() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab('articles')}
+          onClick={() => setActiveTab('article')}
           className={cn(
             'pb-2 text-sm font-medium transition',
-            activeTab === 'articles'
+            activeTab === 'article'
               ? 'border-b-2 border-primary text-primary dark:border-accent dark:text-accent'
               : 'text-gray-500'
           )}
@@ -134,74 +116,48 @@ export function AcademyPage() {
         </button>
       </div>
 
-      {activeTab === 'courses' && (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {loadingCourses && (
-            <p className="col-span-full text-center text-gray-500">در حال بارگذاری…</p>
-          )}
-          {!loadingCourses &&
-            courses.map((course) => {
-              const level = getLevelBadge(course.level)
-              return (
-                <article
-                  key={course.id}
-                  className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950"
-                >
-                  <div className="relative h-40 w-full bg-gray-200 dark:bg-gray-800">
-                    {course.thumbnail_url ? (
-                      <img
-                        src={course.thumbnail_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none'
-                        }}
-                      />
-                    ) : null}
-                  </div>
-                  <div className="p-4">
-                    <div className="mb-2 flex items-start justify-between gap-2">
-                      <h3 className="font-semibold text-gray-900 dark:text-gray-100">{course.title}</h3>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${level.className}`}>
-                        {level.text}
-                      </span>
-                    </div>
-                    <p className="mb-3 line-clamp-3 text-sm text-gray-500 dark:text-gray-400">
-                      {course.description}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-400">
-                      <span>🕐 {course.duration_minutes} دقیقه</span>
-                      <span>▶ آموزش ویدئویی</span>
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
-          {!loadingCourses && courses.length === 0 && (
-            <p className="col-span-full text-center text-gray-500">دوره‌ای یافت نشد</p>
-          )}
-        </div>
-      )}
-
-      {activeTab === 'articles' && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {loadingArticles && <p className="col-span-full text-center text-gray-500">در حال بارگذاری…</p>}
-          {!loadingArticles &&
-            articles.map((article) => (
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {isLoading && <p className="col-span-full text-center text-gray-500">در حال بارگذاری…</p>}
+        {!isLoading &&
+          contents.map((item) => {
+            const level = getLevelBadge(item.difficulty)
+            return (
               <article
-                key={article.id}
-                className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950"
+                key={item.id}
+                className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950"
               >
-                <h3 className="mb-2 font-semibold text-gray-900 dark:text-gray-100">{article.title}</h3>
-                <p className="mb-3 line-clamp-4 text-sm text-gray-500 dark:text-gray-400">{article.summary}</p>
-                <div className="text-sm text-gray-400">📄 {article.read_time_minutes} دقیقه مطالعه</div>
+                <div className="relative h-40 w-full bg-gray-200 dark:bg-gray-800">
+                  {item.thumbnail_url ? (
+                    <img
+                      src={item.thumbnail_url}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  ) : null}
+                </div>
+                <div className="p-4">
+                  <div className="mb-2 flex items-start justify-between gap-2">
+                    <h3 className="font-semibold text-gray-900 dark:text-gray-100">{item.title}</h3>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${level.className}`}>
+                      {level.text}
+                    </span>
+                  </div>
+                  <p className="mb-3 line-clamp-3 text-sm text-gray-500 dark:text-gray-400">{item.description}</p>
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-gray-400">
+                    <span>🕐 {item.duration_minutes} دقیقه</span>
+                    <span>{item.content_type === 'video' ? '▶ ویدئو' : '📄 مقاله'}</span>
+                  </div>
+                </div>
               </article>
-            ))}
-          {!loadingArticles && articles.length === 0 && (
-            <p className="col-span-full text-center text-gray-500">مقاله‌ای یافت نشد</p>
-          )}
-        </div>
-      )}
+            )
+          })}
+        {!isLoading && contents.length === 0 && (
+          <p className="col-span-full text-center text-gray-500">محتوایی یافت نشد</p>
+        )}
+      </div>
     </div>
   )
 }

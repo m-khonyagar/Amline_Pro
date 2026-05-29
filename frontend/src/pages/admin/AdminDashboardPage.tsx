@@ -27,13 +27,14 @@ type SummaryResponse = {
 }
 
 const quickLinks: { to: string; label: string; desc: string }[] = [
-  { to: '/admin/workspace/home', label: 'خانه (پیش‌نمایش)', desc: 'همان صفحه اصلی سایت' },
-  { to: '/admin/workspace/market', label: 'بازار', desc: 'آگهی‌ها و جستجو' },
+  { to: '/admin/analytics', label: 'تحلیل و آمار', desc: 'رشد کاربران و قراردادها' },
+  { to: '/admin/finance', label: 'مدیریت مالی', desc: 'کیف پول و تراکنش‌ها' },
+  { to: '/admin/properties', label: 'مدیریت املاک', desc: 'بررسی و تأیید آگهی‌ها' },
+  { to: '/admin/support', label: 'پشتیبانی', desc: 'تیکت‌ها و نیازمندی‌ها' },
+  { to: '/admin/blog', label: 'وبلاگ CMS', desc: 'انتشار مقالات' },
+  { to: '/admin/workspace/market', label: 'بازار (پیش‌نمایش)', desc: 'آگهی‌ها و جستجو' },
   { to: '/admin/workspace/contracts', label: 'قراردادها', desc: 'قراردادهای کاربری' },
-  { to: '/admin/workspace/inquiries', label: 'استعلام‌ها', desc: 'استعلام و محاسبات' },
-  { to: '/admin/workspace/support', label: 'پشتیبانی', desc: 'تیکت‌ها' },
-  { to: '/admin/workspace/my-properties', label: 'املاک من', desc: 'مدیریت آگهی' },
-  { to: '/advisor', label: 'پنل مشاور', desc: 'داشبورد مشاور (چیدمان جدا از ادمین)' },
+  { to: '/advisor', label: 'پنل مشاور', desc: 'داشبورد مشاور' },
 ]
 
 function StatCard({

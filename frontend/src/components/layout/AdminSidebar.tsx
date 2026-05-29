@@ -1,6 +1,7 @@
 // filename: src/components/layout/AdminSidebar.tsx
 import {
   BanknotesIcon,
+  BellAlertIcon,
   BookOpenIcon,
   BuildingOffice2Icon,
   ChartBarIcon,
@@ -12,7 +13,9 @@ import {
   HomeIcon,
   MegaphoneIcon,
   QrCodeIcon,
+  ShieldCheckIcon,
   Squares2X2Icon,
+  StarIcon,
   TicketIcon,
   UserCircleIcon,
   UserGroupIcon,
@@ -61,6 +64,7 @@ function NavItems({ items }: { items: NavItem[] }) {
 
 const overview: NavItem[] = [
   { to: '/admin', label: 'پیشخان', icon: <Squares2X2Icon className="h-4 w-4 shrink-0" aria-hidden />, end: true },
+  { to: '/admin/analytics', label: 'تحلیل و آمار', icon: <ChartBarIcon className="h-4 w-4 shrink-0" aria-hidden /> },
 ]
 
 const management: NavItem[] = [
@@ -84,6 +88,19 @@ const management: NavItem[] = [
   },
 ]
 
+const financeContent: NavItem[] = [
+  { to: '/admin/finance', label: 'مدیریت مالی', icon: <BanknotesIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/withdrawals', label: 'تسویه حساب', icon: <BanknotesIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/agencies', label: 'آژانس‌ها', icon: <BuildingOffice2Icon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/properties', label: 'مدیریت املاک', icon: <BuildingOffice2Icon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/ratings', label: 'امتیازها', icon: <StarIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/support', label: 'پشتیبانی', icon: <TicketIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/blog', label: 'وبلاگ CMS', icon: <BookOpenIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/notifications', label: 'اعلان‌ها', icon: <BellAlertIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/settings', label: 'تنظیمات', icon: <Cog6ToothIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/system', label: 'سیستم و امنیت', icon: <ShieldCheckIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+]
+
 const workspace: NavItem[] = [
   { to: '/admin/workspace/home', label: 'خانه', icon: <HomeIcon className="h-4 w-4 shrink-0" aria-hidden /> },
   { to: '/admin/workspace/market', label: 'بازار', icon: <BuildingOffice2Icon className="h-4 w-4 shrink-0" aria-hidden /> },
@@ -97,6 +114,7 @@ const workspace: NavItem[] = [
   { to: '/admin/workspace/need', label: 'ثبت نیاز', icon: <HeartIcon className="h-4 w-4 shrink-0" aria-hidden /> },
   { to: '/admin/workspace/property', label: 'ملک', icon: <BuildingOffice2Icon className="h-4 w-4 shrink-0" aria-hidden /> },
   { to: '/admin/workspace/listing', label: 'ثبت آگهی', icon: <MegaphoneIcon className="h-4 w-4 shrink-0" aria-hidden /> },
+  { to: '/admin/workspace/wallet', label: 'کیف پول', icon: <BanknotesIcon className="h-4 w-4 shrink-0" aria-hidden /> },
   { to: '/admin/workspace/blog', label: 'وبلاگ', icon: <BookOpenIcon className="h-4 w-4 shrink-0" aria-hidden /> },
   { to: '/admin/workspace/support', label: 'پشتیبانی', icon: <TicketIcon className="h-4 w-4 shrink-0" aria-hidden /> },
   { to: '/admin/workspace/ratings', label: 'امتیازدهی', icon: <ChartBarIcon className="h-4 w-4 shrink-0" aria-hidden /> },
@@ -134,6 +152,9 @@ export function AdminSidebar() {
 
       <SectionTitle>مدیریت</SectionTitle>
       <NavItems items={management} />
+
+      <SectionTitle>مالی و محتوا</SectionTitle>
+      <NavItems items={financeContent} />
 
       <SectionTitle>پلتفرم (همان سایت)</SectionTitle>
       <NavItems items={workspace} />

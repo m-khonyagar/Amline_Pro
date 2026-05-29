@@ -33,7 +33,7 @@ export function CreateContractByTrackingPage() {
 
   const searchMutation = useMutation({
     mutationFn: async () => {
-      const { data } = await api.get<SearchResponse>('/admin/contracts/search-by-tracking', {
+      const { data } = await api.get<SearchResponse>('/admin/contract-search', {
         params: { tracking_code: trackingCode.trim() },
       })
       return data
