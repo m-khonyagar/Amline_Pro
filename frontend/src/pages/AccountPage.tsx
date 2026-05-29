@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button'
 
 const items = [
   { to: '/contracts', label: 'قراردادهای من', desc: 'مشاهده و مدیریت قراردادها' },
+  { to: '/wallet', label: 'کیف پول', desc: 'موجودی و تراکنش‌ها' },
+  { to: '/notifications', label: 'اعلان‌ها', desc: 'پیام‌ها و به‌روزرسانی‌ها' },
   { to: '/support', label: 'پشتیبانی و تیکت', desc: 'ارتباط با تیم پشتیبانی' },
   { to: '/ratings', label: 'امتیازدهی به مشاور', desc: 'ثبت تجربه پس از قرارداد' },
   { to: '/my-properties', label: 'املاک من', desc: 'ثبت و ویرایش املاک' },
@@ -58,12 +60,13 @@ export function AccountPage() {
             <span className="text-sm text-gray-600 dark:text-gray-300">{it.desc}</span>
           </Link>
         ))}
-        <button
-          type="button"
-          className="w-full rounded-2xl border border-dashed border-gray-300 p-4 text-right text-sm text-gray-600 dark:border-gray-700 dark:text-gray-300"
+        <Link
+          to="/notifications"
+          className="flex flex-col rounded-2xl border border-gray-200 bg-white p-4 text-right transition-colors hover:border-primary/40 dark:border-gray-800 dark:bg-gray-900/60"
         >
-          تنظیمات اعلان‌ها (به‌زودی)
-        </button>
+          <span className="font-semibold text-gray-900 dark:text-gray-100">اعلان‌ها</span>
+          <span className="text-sm text-gray-600 dark:text-gray-300">مدیریت اعلان‌های حساب</span>
+        </Link>
       </nav>
     </div>
   )

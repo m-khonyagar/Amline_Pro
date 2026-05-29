@@ -5,6 +5,7 @@ import { MainLayout } from '@/components/layout/MainLayout'
 import { AdminLayout } from '@/components/layout/AdminLayout'
 import { AdvisorLayout } from '@/components/layout/AdvisorLayout'
 import { RequireAdmin } from '@/components/auth/RequireAdmin'
+import { RequireAgent } from '@/components/auth/RequireAgent'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 
@@ -24,6 +25,10 @@ const NeedPage = lazy(() => import('@/pages/NeedPage').then((m) => ({ default: m
 const PropertyPage = lazy(() => import('@/pages/PropertyPage').then((m) => ({ default: m.PropertyPage })))
 const ListingPage = lazy(() => import('@/pages/ListingPage').then((m) => ({ default: m.ListingPage })))
 const AccountPage = lazy(() => import('@/pages/AccountPage').then((m) => ({ default: m.AccountPage })))
+const WalletPage = lazy(() => import('@/pages/WalletPage').then((m) => ({ default: m.WalletPage })))
+const NotificationsPage = lazy(() =>
+  import('@/pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+)
 const BlogPage = lazy(() => import('@/pages/BlogPage').then((m) => ({ default: m.BlogPage })))
 const SupportTicketsPage = lazy(() =>
   import('@/pages/SupportTicketsPage').then((m) => ({ default: m.SupportTicketsPage }))
@@ -47,12 +52,43 @@ const ReviewQueuePage = lazy(() => import('@/pages/admin/ReviewQueuePage').then(
 const CreateContractByTrackingPage = lazy(() =>
   import('@/pages/admin/CreateContractByTrackingPage').then((m) => ({ default: m.CreateContractByTrackingPage }))
 )
+const AdminDashboardPage = lazy(() =>
+  import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+)
+const AdminFinancePage = lazy(() =>
+  import('@/pages/admin/AdminFinancePage').then((m) => ({ default: m.AdminFinancePage }))
+)
+const AdminAgenciesPage = lazy(() =>
+  import('@/pages/admin/AdminAgenciesPage').then((m) => ({ default: m.AdminAgenciesPage }))
+)
+const AdminPropertiesPage = lazy(() =>
+  import('@/pages/admin/AdminPropertiesPage').then((m) => ({ default: m.AdminPropertiesPage }))
+)
+const AdminAnalyticsPage = lazy(() =>
+  import('@/pages/admin/AdminAnalyticsPage').then((m) => ({ default: m.AdminAnalyticsPage }))
+)
+const AdminBlogPage = lazy(() => import('@/pages/admin/AdminBlogPage').then((m) => ({ default: m.AdminBlogPage })))
+const AdminSettingsPage = lazy(() =>
+  import('@/pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
+)
+const AdminWithdrawalsPage = lazy(() =>
+  import('@/pages/admin/AdminWithdrawalsPage').then((m) => ({ default: m.AdminWithdrawalsPage }))
+)
+const AdminRatingsPage = lazy(() =>
+  import('@/pages/admin/AdminRatingsPage').then((m) => ({ default: m.AdminRatingsPage }))
+)
+const AdminSupportPage = lazy(() =>
+  import('@/pages/admin/AdminSupportPage').then((m) => ({ default: m.AdminSupportPage }))
+)
+const AdminNotificationsPage = lazy(() =>
+  import('@/pages/admin/AdminNotificationsPage').then((m) => ({ default: m.AdminNotificationsPage }))
+)
+const AdminSystemPage = lazy(() =>
+  import('@/pages/admin/AdminSystemPage').then((m) => ({ default: m.AdminSystemPage }))
+)
 const InquiriesPage = lazy(() => import('@/pages/InquiriesPage').then((m) => ({ default: m.InquiriesPage })))
 const CommissionCalculatorPage = lazy(() =>
   import('@/pages/CommissionCalculatorPage').then((m) => ({ default: m.CommissionCalculatorPage }))
-)
-const AdminDashboardPage = lazy(() =>
-  import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
 )
 
 function LazyBoundary({ children }: { children: ReactNode }) {
@@ -71,9 +107,11 @@ export function AppRoutes() {
             </PageErrorBoundary>
           }
         />
-        <Route path="/advisor" element={<AdvisorLayout />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path=":section" element={<AdvisorDashboard />} />
+        <Route element={<RequireAgent />}>
+          <Route path="/advisor" element={<AdvisorLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path=":section" element={<AdvisorDashboard />} />
+          </Route>
         </Route>
         <Route element={<RequireAdmin />}>
           <Route path="/admin" element={<AdminLayout />}>
@@ -84,6 +122,17 @@ export function AppRoutes() {
             <Route path="create-by-tracking" element={<CreateContractByTrackingPage />} />
             <Route path="review" element={<ReviewQueuePage />} />
             <Route path="audit" element={<AuditLogPage />} />
+            <Route path="finance" element={<AdminFinancePage />} />
+            <Route path="agencies" element={<AdminAgenciesPage />} />
+            <Route path="properties" element={<AdminPropertiesPage />} />
+            <Route path="analytics" element={<AdminAnalyticsPage />} />
+            <Route path="blog" element={<AdminBlogPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
+            <Route path="withdrawals" element={<AdminWithdrawalsPage />} />
+            <Route path="ratings" element={<AdminRatingsPage />} />
+            <Route path="support" element={<AdminSupportPage />} />
+            <Route path="notifications" element={<AdminNotificationsPage />} />
+            <Route path="system" element={<AdminSystemPage />} />
             <Route path="workspace">
               <Route index element={<Navigate to="home" replace />} />
               <Route path="home" element={<HomePage />} />
@@ -98,6 +147,8 @@ export function AppRoutes() {
               <Route path="property" element={<PropertyPage />} />
               <Route path="listing" element={<ListingPage />} />
               <Route path="account" element={<AccountPage />} />
+              <Route path="wallet" element={<WalletPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="blog" element={<BlogPage />} />
               <Route path="support" element={<SupportTicketsPage />} />
               <Route path="ratings" element={<RatingPage />} />
@@ -118,6 +169,8 @@ export function AppRoutes() {
           <Route path="property" element={<PropertyPage />} />
           <Route path="listing" element={<ListingPage />} />
           <Route path="account" element={<AccountPage />} />
+          <Route path="wallet" element={<WalletPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="blog" element={<BlogPage />} />
           <Route path="support" element={<SupportTicketsPage />} />
           <Route path="ratings" element={<RatingPage />} />

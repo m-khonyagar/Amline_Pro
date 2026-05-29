@@ -12,9 +12,11 @@ const links = [
   { to: '/support', label: 'پشتیبانی' },
   { to: '/ratings', label: 'امتیازدهی' },
   { to: '/my-properties', label: 'املاک من' },
+  { to: '/wallet', label: 'کیف پول' },
   { to: '/need', label: 'ثبت نیاز' },
   { to: '/listing', label: 'ثبت آگهی' },
   { to: '/blog', label: 'وبلاگ' },
+  { to: '/notifications', label: 'اعلان‌ها' },
   { to: '/advisor', label: 'پنل مشاور' },
 ]
 
@@ -61,6 +63,22 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               {l.label}
             </NavLink>
           ))}
+          {user?.role === 'agent' || user?.role === 'admin' ? (
+            <NavLink
+              to="/advisor"
+              onClick={onClose}
+              className={({ isActive }) =>
+                cn(
+                  'rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-primary/10 text-primary dark:bg-accent/15 dark:text-accent'
+                    : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-900'
+                )
+              }
+            >
+              پنل مشاور
+            </NavLink>
+          ) : null}
           {user?.role === 'admin' ? (
             <NavLink
               to="/admin"
