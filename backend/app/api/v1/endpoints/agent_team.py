@@ -24,9 +24,32 @@ router = APIRouter(tags=["Agent Team & Collaboration"])
 @router.get("/agent/listings")
 async def agent_my_listings(
     current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
 ):
-    """فهرست آگهی‌های مشاور — نسخهٔ اولیه خالی تا اتصال به جدول آگهی."""
-    return {"listings": []}
+    """فهرست آگهی‌های مشاور از املاک ثبت‌شده"""
+    from app.services.property_service import PropertyService
+
+    service = PropertyService(db)
+    props = await service.list_my_properties(current_user.id)
+    return {
+        "listings": [
+            {
+                "id": str(p.id),
+                "address": p.address,
+                "property_type": p.property_type,
+                "status": p.status,
+                "area": p.area,
+                "rooms": p.rooms,
+                "rent_price": p.rent_price,
+                "deposit_price": p.deposit_price,
+                "sale_price": p.sale_price,
+                "main_image": p.main_image,
+                "city": p.city,
+                "district": p.district,
+            }
+            for p in props
+        ]
+    }
 
 
 # ─── Schemas ──────────────────────────────────────────────────────────────────
